@@ -1,0 +1,52 @@
+{
+  "name": "macnoc",
+  "version": "0.1.1",
+  "private": true,
+  "description": "The Macnoc command line: send push notifications to your phone and ask for approvals from your terminal, scripts, CI jobs and AI agents.",
+  "keywords": [
+    "macnoc",
+    "ping",
+    "cli",
+    "push notifications",
+    "notifications",
+    "alerts",
+    "approvals",
+    "human in the loop",
+    "ai agents",
+    "ci",
+    "deploy"
+  ],
+  "homepage": "https://macnoc.com/docs/cli/",
+  "bugs": {
+    "url": "https://macnoc.com/docs/",
+    "email": "hello@macnoc.com"
+  },
+  "author": {
+    "name": "Macnoc",
+    "email": "hello@macnoc.com",
+    "url": "https://macnoc.com"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "macnoc": "./dist/macnoc.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "release": "npm run typecheck && npm test && npm run build && npm publish ./dist",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@macnoc/sdk": "*",
+    "@types/node": "^22.18.0",
+    "esbuild": "0.28.2",
+    "vitest": "5.1.2"
+  }
+}

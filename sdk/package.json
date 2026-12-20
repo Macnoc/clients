@@ -1,0 +1,54 @@
+{
+  "name": "@macnoc/sdk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Typed TypeScript client for the Macnoc API: send push notifications, ask for approvals and verify webhooks.",
+  "keywords": [
+    "macnoc",
+    "ping",
+    "sdk",
+    "api client",
+    "typescript",
+    "openapi",
+    "push notifications",
+    "approvals",
+    "webhooks",
+    "ai agents"
+  ],
+  "homepage": "https://macnoc.com/docs/sdk/",
+  "bugs": {
+    "url": "https://macnoc.com/docs/",
+    "email": "hello@macnoc.com"
+  },
+  "author": {
+    "name": "Macnoc",
+    "email": "hello@macnoc.com",
+    "url": "https://macnoc.com"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./device-flow": "./src/device-flow.ts",
+    "./webhooks": "./src/webhooks.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "generate": "node ../../apps/api/scripts/export-openapi.ts openapi.json && openapi-typescript openapi.json --output src/schema.ts --root-types --root-types-no-schema-prefix --default-non-nullable false && biome format --write src/schema.ts openapi.json",
+    "release": "npm run typecheck && npm test && npm run build && npm publish ./dist",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "vitest": "5.1.2"
+  }
+}

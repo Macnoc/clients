@@ -1,0 +1,4210 @@
+{
+  "openapi": "3.1.0",
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "info": {
+    "title": "Macnoc API",
+    "version": "1.0.0",
+    "description": "One API for every Macnoc product. Authenticate with `Authorization: Bearer mk_live_…`. Errors are `application/problem+json`."
+  },
+  "servers": [
+    {
+      "url": "https://api.macnoc.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key (`mk_live_…`, scoped, from the dashboard or `macnoc keys create`) or the session token `macnoc login` stores."
+      }
+    },
+    "schemas": {
+      "PowChallenge": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["challenge", "difficulty", "expires_at"]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "email", "name"]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "slug", "role"]
+            }
+          },
+          "active_org_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          }
+        },
+        "required": ["user", "orgs", "active_org_id"]
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "name", "slug", "created_at"]
+      },
+      "ApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string",
+            "enum": ["live", "test"]
+          },
+          "prefix": {
+            "type": "string",
+            "example": "mk_live_7Hq2"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ping:send", "ping:approve", "ping:read", "ping:manage"]
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "environment",
+          "prefix",
+          "scopes",
+          "created_at",
+          "last_used_at",
+          "expires_at"
+        ]
+      },
+      "CreatedApiKey": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiKey"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The secret. Shown once: store it now."
+              }
+            },
+            "required": ["key"]
+          }
+        ]
+      },
+      "SignInOptions": {
+        "type": "object",
+        "properties": {
+          "social": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["github", "google"]
+            }
+          },
+          "magic_link": {
+            "type": "boolean"
+          },
+          "passkey": {
+            "type": "boolean"
+          }
+        },
+        "required": ["social", "magic_link", "passkey"]
+      },
+      "DeleteAccount": {
+        "type": "object",
+        "properties": {
+          "confirm_email": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "The account's email, typed again."
+          }
+        },
+        "required": ["confirm_email"]
+      },
+      "Connection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "The name the app registered with"
+          },
+          "uri": {
+            "type": ["string", "null"]
+          },
+          "team": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Last token refresh, roughly hourly"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "name",
+          "uri",
+          "team",
+          "scopes",
+          "created_at",
+          "last_used_at"
+        ]
+      },
+      "DeleteOrgRequest": {
+        "type": "object",
+        "properties": {
+          "confirm_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The team's name, typed to confirm"
+          }
+        },
+        "required": ["confirm_name"]
+      },
+      "AuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actor_type": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "target_type": {
+            "type": ["string", "null"]
+          },
+          "target_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "actor_type",
+          "actor_id",
+          "target_type",
+          "target_id",
+          "metadata",
+          "created_at"
+        ]
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string"
+                },
+                "plan": {
+                  "type": "string",
+                  "enum": ["free", "pro"]
+                },
+                "meters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "metric": {
+                        "type": "string"
+                      },
+                      "used": {
+                        "type": "integer"
+                      },
+                      "limit": {
+                        "type": ["integer", "null"],
+                        "description": "null means unlimited"
+                      },
+                      "period": {
+                        "type": "string",
+                        "enum": ["month", "day"]
+                      },
+                      "resets_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": ["metric", "used", "limit", "period", "resets_at"]
+                  }
+                }
+              },
+              "required": ["product", "plan", "meters"]
+            }
+          },
+          "grace": {
+            "type": "number",
+            "description": "Requests are refused only past limit × (1 + grace)."
+          }
+        },
+        "required": ["products", "grace"]
+      },
+      "Billing": {
+        "type": "object",
+        "properties": {
+          "billing_enabled": {
+            "type": "boolean"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "description": "Owners and admins can subscribe and manage billing."
+          },
+          "needs_second_factor": {
+            "type": "boolean",
+            "description": "The caller manages billing but has neither 2FA nor a passkey yet."
+          },
+          "has_customer": {
+            "type": "boolean",
+            "description": "The team has paid before, so the portal has history."
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string"
+                },
+                "plan": {
+                  "type": "string",
+                  "enum": ["free", "pro"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "past_due"]
+                },
+                "current_period_end": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "granted_until": {
+                  "type": ["string", "null"],
+                  "format": "date-time",
+                  "description": "Pro given without a subscription (beta testers) lasts until then."
+                }
+              },
+              "required": ["product", "plan", "status", "current_period_end", "granted_until"]
+            }
+          },
+          "subscription": {
+            "type": ["object", "null"],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "offer": {
+                "type": ["string", "null"]
+              },
+              "interval": {
+                "type": ["string", "null"]
+              },
+              "cancel_at_period_end": {
+                "type": "boolean"
+              },
+              "current_period_end": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "founding_price": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "offer",
+              "interval",
+              "cancel_at_period_end",
+              "current_period_end",
+              "founding_price"
+            ]
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offer": {
+                  "type": "string",
+                  "enum": ["ping_pro", "all_access"]
+                },
+                "interval": {
+                  "type": "string",
+                  "enum": ["month", "year"]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "Cents, VAT excluded"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              },
+              "required": ["offer", "interval", "name", "description", "amount", "currency"]
+            }
+          }
+        },
+        "required": [
+          "billing_enabled",
+          "can_manage",
+          "needs_second_factor",
+          "has_customer",
+          "plans",
+          "subscription",
+          "offers"
+        ]
+      },
+      "BillingRedirect": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": ["url"]
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "properties": {
+          "offer": {
+            "type": "string",
+            "enum": ["ping_pro", "all_access"]
+          },
+          "interval": {
+            "type": "string",
+            "enum": ["month", "year"]
+          }
+        },
+        "required": ["offer", "interval"]
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ping.approval.resolved"]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failure_count": {
+            "type": "integer"
+          },
+          "disabled_reason": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "events",
+          "enabled",
+          "failure_count",
+          "disabled_reason",
+          "created_at"
+        ]
+      },
+      "WebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "succeeded", "failed"]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "last_status_code": {
+            "type": ["integer", "null"]
+          },
+          "last_error": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "status",
+          "attempts",
+          "last_status_code",
+          "last_error",
+          "created_at",
+          "delivered_at"
+        ]
+      },
+      "Channel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "retention_days": {
+            "type": ["integer", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "member_count": {
+            "type": "integer"
+          },
+          "me": {
+            "$ref": "#/components/schemas/ChannelMemberSettings"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "description": "Whether the caller may change the channel, its topic URLs and forwarders."
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "slug",
+          "description",
+          "private",
+          "retention_days",
+          "created_at",
+          "member_count",
+          "me",
+          "can_manage"
+        ]
+      },
+      "ChannelMemberSettings": {
+        "type": ["object", "null"],
+        "properties": {
+          "muted_until": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "muted_forever": {
+            "type": "boolean"
+          },
+          "quiet_hours": {
+            "$ref": "#/components/schemas/QuietHours"
+          },
+          "email_fallback": {
+            "type": "boolean"
+          }
+        },
+        "required": ["muted_until", "muted_forever", "quiet_hours", "email_fallback"]
+      },
+      "QuietHours": {
+        "type": ["object", "null"],
+        "properties": {
+          "start": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "time_zone": {
+            "type": "string"
+          }
+        },
+        "required": ["start", "end", "time_zone"]
+      },
+      "ChannelMember": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ChannelMemberSettings"
+          }
+        },
+        "required": ["user_id", "name", "email", "settings"]
+      },
+      "TopicKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://ping.macnoc.com/k_3hQ9..."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "prefix", "url", "created_at", "last_used_at"]
+      },
+      "Forwarder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["slack", "discord"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url_hint": {
+            "type": "string",
+            "example": "hooks.slack.com/…/x7Qa"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failure_count": {
+            "type": "integer"
+          },
+          "last_error": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "url_hint",
+          "enabled",
+          "failure_count",
+          "last_error",
+          "created_at"
+        ]
+      },
+      "SentMessage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Message"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deduplicated": {
+                "type": "boolean"
+              }
+            },
+            "required": ["deduplicated"]
+          }
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "slug", "name"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": ["string", "null"]
+          },
+          "format": {
+            "type": "string",
+            "enum": ["text", "markdown"]
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "normal", "high", "critical"]
+          },
+          "url": {
+            "type": ["string", "null"]
+          },
+          "approval_id": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["topic", "api", "dashboard", "system"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": ["boolean", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "title",
+          "body",
+          "format",
+          "priority",
+          "url",
+          "approval_id",
+          "source",
+          "created_at",
+          "read"
+        ]
+      },
+      "Held": {
+        "type": "object",
+        "properties": {
+          "buffered": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "request_id": {
+            "type": "string",
+            "example": "8vQ2mX9pLr4TbV8s"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "The key the send goes out with: yours, or one the edge made.",
+            "example": "edge_5Hk2Qv9pTr4LbX8sWn3cYdQe"
+          }
+        },
+        "required": ["buffered", "request_id", "idempotency_key"]
+      },
+      "SendMessage": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Channel slug or id. Without it, the team's first (oldest) channel.",
+            "example": "deploys"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "format": {
+            "type": "string",
+            "enum": ["text", "markdown"],
+            "default": "text"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "normal", "high", "critical"],
+            "default": "normal"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+          },
+          "dedupe_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Repeats with the same key within 10 minutes are dropped."
+          }
+        },
+        "required": ["title"]
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": ["string", "null"]
+          },
+          "format": {
+            "type": "string",
+            "enum": ["text", "markdown"]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_-]{1,32}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["approve", "deny", "neutral"],
+                  "default": "neutral"
+                }
+              },
+              "required": ["id", "label"]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "resolved", "expired", "canceled"]
+          },
+          "outcome": {
+            "type": ["string", "null"]
+          },
+          "timeout_outcome": {
+            "type": "string"
+          },
+          "required_auth": {
+            "type": "string",
+            "enum": ["unlock", "biometric"]
+          },
+          "allowed_user_ids": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolved_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "resolved_by": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "resolved_via": {
+            "type": ["string", "null"],
+            "enum": ["app", "web", "timeout", "api", null]
+          }
+        },
+        "required": [
+          "id",
+          "channel_id",
+          "title",
+          "body",
+          "format",
+          "options",
+          "status",
+          "outcome",
+          "timeout_outcome",
+          "required_auth",
+          "allowed_user_ids",
+          "expires_at",
+          "created_at",
+          "resolved_at",
+          "resolved_by",
+          "resolved_via"
+        ]
+      },
+      "CreateApproval": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Channel slug or id. Without it, the team's first (oldest) channel.",
+            "example": "deploys"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "format": {
+            "type": "string",
+            "enum": ["text", "markdown"],
+            "default": "text",
+            "description": "How to show `body`, as for messages. Push and email get plain text."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_-]{1,32}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["approve", "deny", "neutral"],
+                  "default": "neutral"
+                }
+              },
+              "required": ["id", "label"]
+            },
+            "minItems": 2,
+            "maxItems": 4
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 86400,
+            "default": 600,
+            "description": "Seconds, 30 to 86400. Default 600."
+          },
+          "timeout_outcome": {
+            "type": "string",
+            "description": "Option id applied on timeout. Default: the first `deny` option."
+          },
+          "allowed_user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 50
+          },
+          "require_biometric": {
+            "type": "boolean",
+            "default": false
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "normal", "high", "critical"],
+            "default": "high"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://"
+          }
+        },
+        "required": ["title"]
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string",
+            "enum": ["ios", "android", "web"]
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "app_version": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_seen_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "disabled_reason": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "name",
+          "app_version",
+          "created_at",
+          "last_seen_at",
+          "disabled_reason"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/pow": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Get a proof-of-work challenge",
+        "security": [],
+        "description": "Solve by finding a nonce where SHA-256(`challenge:nonce`) starts with `difficulty` zero bits, then send `challenge:nonce` in the `x-macnoc-pow` header.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["magic-link", "waitlist"]
+            },
+            "required": true,
+            "name": "purpose",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PowChallenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "The signed-in user and their teams",
+        "responses": {
+          "200": {
+            "description": "The user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Account"],
+        "summary": "Delete your account",
+        "description": "Deletes the user, their sessions, devices and settings, and every team where they are the only member. Refused while they are the last owner of a team with other members.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "409": {
+            "description": "Conflicts with the current state."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/projects": {
+      "get": {
+        "tags": ["Projects"],
+        "summary": "List projects",
+        "responses": {
+          "200": {
+            "description": "Projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Project"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Projects"],
+        "summary": "Create a project",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$"
+                  }
+                },
+                "required": ["name", "slug"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "409": {
+            "description": "The slug is taken."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}": {
+      "patch": {
+        "tags": ["Projects"],
+        "summary": "Rename a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/keys": {
+      "get": {
+        "tags": ["API keys"],
+        "summary": "List active API keys",
+        "responses": {
+          "200": {
+            "description": "Keys without their secrets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ApiKey"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["API keys"],
+        "summary": "Create an API key",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": ["live", "test"],
+                    "default": "live"
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["ping:send", "ping:approve", "ping:read", "ping:manage"]
+                    },
+                    "minItems": 1,
+                    "default": ["ping:send", "ping:approve", "ping:read"]
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/keys/{id}/rotate": {
+      "post": {
+        "tags": ["API keys"],
+        "summary": "Rotate an API key",
+        "description": "Issues a new key with the same name and scopes. The old key keeps working for 24 hours.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/keys/{id}": {
+      "delete": {
+        "tags": ["API keys"],
+        "summary": "Revoke an API key",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/sign-in-options": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Available sign-in methods",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInOptions"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/me/export": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Download everything Macnoc stores about you (JSON)",
+        "responses": {
+          "200": {
+            "description": "Your data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/me/connections": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "List the apps you connected over MCP",
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Connection"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/me/connections/{id}": {
+      "delete": {
+        "tags": ["Account"],
+        "summary": "Disconnect an app",
+        "description": "Deletes the consent and revokes the app's tokens for that team at once.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/org": {
+      "delete": {
+        "tags": ["Account"],
+        "summary": "Delete the active team",
+        "description": "Deletes the team and all its data for every member. Owners only, from a session signed in within 24 hours.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteOrgRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Read the team's audit log",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z_.]{1,40}$",
+              "description": "Prefix, e.g. api_key or approval.answered"
+            },
+            "required": false,
+            "description": "Prefix, e.g. api_key or approval.answered",
+            "name": "action",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entries, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditEntry"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": ["string", "null"],
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["data", "next_cursor"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Plan and usage for this period",
+        "responses": {
+          "200": {
+            "description": "Usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/billing": {
+      "get": {
+        "tags": ["Billing"],
+        "summary": "The team's plan, subscription and offers",
+        "responses": {
+          "200": {
+            "description": "Billing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Billing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "tags": ["Billing"],
+        "summary": "Start a Stripe Checkout for an offer",
+        "description": "Owners and admins with 2FA or a passkey. Returns the Checkout URL to send the browser to.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRedirect"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "409": {
+            "description": "Conflicts with the current state."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          },
+          "503": {
+            "description": "Billing isn't switched on: paid plans aren't open yet."
+          }
+        }
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "tags": ["Billing"],
+        "summary": "Open the Stripe Customer Portal",
+        "description": "Invoices, payment method, monthly or yearly, and cancelling.",
+        "responses": {
+          "200": {
+            "description": "Portal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRedirect"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "409": {
+            "description": "Conflicts with the current state."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          },
+          "503": {
+            "description": "Billing isn't switched on: paid plans aren't open yet."
+          }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "tags": ["Webhooks"],
+        "summary": "List webhook endpoints",
+        "responses": {
+          "200": {
+            "description": "Endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookEndpoint"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Webhooks"],
+        "summary": "Add a webhook endpoint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["ping.approval.resolved"]
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": ["url", "events"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "secret": {
+                          "type": "string",
+                          "description": "Shown once. Verify signatures with it."
+                        }
+                      },
+                      "required": ["secret"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "tags": ["Webhooks"],
+        "summary": "Rotate the signing secret",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookEndpoint"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "secret": {
+                          "type": "string",
+                          "description": "Shown once. Verify signatures with it."
+                        }
+                      },
+                      "required": ["secret"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/enable": {
+      "post": {
+        "tags": ["Webhooks"],
+        "summary": "Turn an endpoint back on",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "tags": ["Webhooks"],
+        "summary": "Send a signed test event now",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the endpoint answered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": ["integer", "null"]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["ok", "status", "message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}/deliveries": {
+      "get": {
+        "tags": ["Webhooks"],
+        "summary": "Recent deliveries to an endpoint",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebhookDelivery"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "delete": {
+        "tags": ["Webhooks"],
+        "summary": "Delete an endpoint",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels": {
+      "get": {
+        "tags": ["\\ping channels"],
+        "summary": "List channels",
+        "responses": {
+          "200": {
+            "description": "Channels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Channel"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["\\ping channels"],
+        "summary": "Create a channel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 280
+                  },
+                  "private": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "project_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "retention_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 90
+                  }
+                },
+                "required": ["name", "slug"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Channel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "`project_id` names no project in this team."
+          },
+          "409": {
+            "description": "The slug is taken, or the team has no project yet."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}": {
+      "get": {
+        "tags": ["\\ping channels"],
+        "summary": "Get a channel",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Channel id or slug"
+            },
+            "required": true,
+            "description": "Channel id or slug",
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Channel"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "patch": {
+        "tags": ["\\ping channels"],
+        "summary": "Update a channel",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Channel id or slug"
+            },
+            "required": true,
+            "description": "Channel id or slug",
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "description": {
+                    "type": ["string", "null"],
+                    "maxLength": 280
+                  },
+                  "private": {
+                    "type": "boolean"
+                  },
+                  "retention_days": {
+                    "type": ["integer", "null"],
+                    "minimum": 1,
+                    "maximum": 90
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Channel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "delete": {
+        "tags": ["\\ping channels"],
+        "summary": "Delete a channel and its messages",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Channel id or slug"
+            },
+            "required": true,
+            "description": "Channel id or slug",
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/members": {
+      "get": {
+        "tags": ["\\ping channels"],
+        "summary": "List a channel's members",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelMember"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["\\ping channels"],
+        "summary": "Add a member (or join yourself)",
+        "description": "Without `user_id`, the signed-in user joins the channel.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["user_id"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/members/{user_id}": {
+      "delete": {
+        "tags": ["\\ping channels"],
+        "summary": "Remove a member (or leave)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "user_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/members/me": {
+      "patch": {
+        "tags": ["\\ping channels"],
+        "summary": "Change your own settings for a channel",
+        "description": "Mute until a time or for good, set quiet hours, turn email fallback on or off. Critical pings still come through.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "muted_until": {
+                    "type": ["string", "null"],
+                    "format": "date-time"
+                  },
+                  "muted_forever": {
+                    "type": "boolean"
+                  },
+                  "quiet_hours": {
+                    "$ref": "#/components/schemas/QuietHours"
+                  },
+                  "email_fallback": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelMemberSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/topic-keys": {
+      "get": {
+        "tags": ["\\ping channels"],
+        "summary": "List a channel's topic URLs",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Topic keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TopicKey"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["\\ping channels"],
+        "summary": "Create a topic URL",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicKey"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "409": {
+            "description": "The channel has its 10 topic URLs; revoke one first."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/topic-keys/{id}": {
+      "delete": {
+        "tags": ["\\ping channels"],
+        "summary": "Revoke a topic URL",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/forwarders": {
+      "get": {
+        "tags": ["\\ping channels"],
+        "summary": "List Slack and Discord forwarders",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forwarders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Forwarder"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "post": {
+        "tags": ["\\ping channels"],
+        "summary": "Forward a channel to Slack or Discord",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["slack", "discord"]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": ["kind", "name", "url"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forwarder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/forwarders/{id}/test": {
+      "post": {
+        "tags": ["\\ping channels"],
+        "summary": "Send a test message to a forwarder",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What Slack or Discord answered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": ["integer", "null"]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["ok", "status", "message"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/channels/{channel}/forwarders/{id}": {
+      "delete": {
+        "tags": ["\\ping channels"],
+        "summary": "Stop forwarding",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "channel",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/messages": {
+      "post": {
+        "tags": ["\\ping messages"],
+        "summary": "Send a ping",
+        "description": "Send `Idempotency-Key` to make retries safe: the same key and body within 24 hours return the first response. Only a send that went through is remembered, so a refused one can be retried with the same key.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\x21-\\x7E]{1,255}$",
+              "description": "1 to 255 visible ASCII characters. Retries with the same key and body are safe."
+            },
+            "required": false,
+            "description": "1 to 255 visible ASCII characters. Retries with the same key and body are safe.",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dropped as a repeat: the answer is the earlier message with the same dedupe key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentMessage"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Stored and queued for delivery.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentMessage"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The API can't be reached: our edge holds the request and sends it when the API is back. The body is { buffered: true, request_id, idempotency_key }, without the id of what will be made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Held"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "get": {
+        "tags": ["\\ping messages"],
+        "summary": "List messages (the inbox)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "channel",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^((low|normal|high|critical)(,(low|normal|high|critical))*)?$",
+              "description": "Comma-separated: low, normal, high, critical."
+            },
+            "required": false,
+            "description": "Comma-separated: low, normal, high, critical.",
+            "name": "priority",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "required": false,
+            "name": "unread",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Cursor: the last id of the previous page"
+            },
+            "required": false,
+            "description": "Cursor: the last id of the previous page",
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Message"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": ["string", "null"],
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["data", "next_cursor"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`unread` sent with an API key: keys have no read state."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "The `channel` filter names no channel in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/messages/unread": {
+      "get": {
+        "tags": ["\\ping messages"],
+        "summary": "Unread counts per channel",
+        "responses": {
+          "200": {
+            "description": "Counts for channels with unread messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "badge": {
+                      "type": "integer",
+                      "description": "For the number on the app's icon: unread messages in all your teams, except in channels you've muted. Stops at 999."
+                    },
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channel_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unread": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": ["channel_id", "unread"]
+                      }
+                    }
+                  },
+                  "required": ["total", "badge", "channels"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/messages/{id}": {
+      "get": {
+        "tags": ["\\ping messages"],
+        "summary": "Get a message",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/messages/read": {
+      "post": {
+        "tags": ["\\ping messages"],
+        "summary": "Mark messages as read",
+        "description": "Marks the given ids, or with `all: true` every message (optionally in one channel).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 500
+                  },
+                  "all": {
+                    "type": "boolean"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "How many were newly marked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "marked": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["marked"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "`channel` names no channel in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/approvals": {
+      "post": {
+        "tags": ["\\ping approvals"],
+        "summary": "Ask for an approval",
+        "description": "Pushes the question to the channel's members. Get the answer with `GET /v1/ping/approvals/{id}?wait=30` or the `ping.approval.resolved` webhook.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\x21-\\x7E]{1,255}$",
+              "description": "1 to 255 visible ASCII characters. Retries with the same key and body are safe."
+            },
+            "required": false,
+            "description": "1 to 255 visible ASCII characters. Retries with the same key and body are safe.",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApproval"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Asked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The API can't be reached: our edge holds the request and sends it when the API is back. The body is { buffered: true, request_id, idempotency_key }, without the id of what will be made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Held"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "`channel` names no channel in this team."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "get": {
+        "tags": ["\\ping approvals"],
+        "summary": "List approvals",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "resolved", "expired", "canceled"]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "channel",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Approval"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": ["string", "null"],
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["data", "next_cursor"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "The `channel` filter names no channel in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/approvals/{id}": {
+      "get": {
+        "tags": ["\\ping approvals"],
+        "summary": "Get an approval, optionally waiting for the answer",
+        "description": "With `wait` (1 to 30 seconds) the request is held until the approval resolves or the wait runs out.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 30,
+              "default": 0
+            },
+            "required": false,
+            "name": "wait",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/approvals/{id}/answer": {
+      "post": {
+        "tags": ["\\ping approvals"],
+        "summary": "Answer an approval",
+        "description": "Signed-in members only. The first answer wins; later answers get 409.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "option": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "via": {
+                    "type": "string",
+                    "enum": ["app", "web"],
+                    "default": "web"
+                  },
+                  "auth": {
+                    "type": "string",
+                    "enum": ["unlock", "biometric"],
+                    "default": "unlock"
+                  },
+                  "device_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": ["option"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "409": {
+            "description": "Already answered, expired or canceled"
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/approvals/{id}/cancel": {
+      "post": {
+        "tags": ["\\ping approvals"],
+        "summary": "Withdraw a pending approval",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Canceled (or already closed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approval"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/devices/web-push-key": {
+      "get": {
+        "tags": ["\\ping devices"],
+        "summary": "The VAPID public key browsers subscribe with",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "public_key": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["public_key"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/devices": {
+      "post": {
+        "tags": ["\\ping devices"],
+        "summary": "Register this device for push",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "platform": {
+                        "type": "string",
+                        "enum": ["ios", "android"]
+                      },
+                      "token": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9:_\\-.]{16,4096}$"
+                      },
+                      "environment": {
+                        "type": "string",
+                        "enum": ["development", "production"],
+                        "default": "production"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "app_version": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "badge": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "iOS: the app keeps the number on its icon, so pushes should carry it."
+                      },
+                      "encryption": {
+                        "type": "object",
+                        "properties": {
+                          "p256dh": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "auth": {
+                            "type": "string",
+                            "maxLength": 100
+                          }
+                        },
+                        "required": ["p256dh", "auth"],
+                        "description": "The phone's public key and auth secret (RFC 8291). Pushes are encrypted to them, so Apple and Google can't read them. Without them a push says only which channel it came from."
+                      }
+                    },
+                    "required": ["platform", "token"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "platform": {
+                        "type": "string",
+                        "enum": ["web"]
+                      },
+                      "subscription": {
+                        "type": "object",
+                        "properties": {
+                          "endpoint": {
+                            "type": "string",
+                            "maxLength": 1024,
+                            "format": "uri"
+                          },
+                          "keys": {
+                            "type": "object",
+                            "properties": {
+                              "p256dh": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "auth": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              }
+                            },
+                            "required": ["p256dh", "auth"]
+                          }
+                        },
+                        "required": ["endpoint", "keys"]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 80
+                      }
+                    },
+                    "required": ["platform", "subscription"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request can't be read: invalid JSON or a malformed header."
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "413": {
+            "description": "The body is over the size limit."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      },
+      "get": {
+        "tags": ["\\ping devices"],
+        "summary": "List your devices",
+        "responses": {
+          "200": {
+            "description": "Devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Device"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    },
+    "/v1/ping/devices/{id}": {
+      "delete": {
+        "tags": ["\\ping devices"],
+        "summary": "Remove a device",
+        "description": "Stops pushes to the device and signs out the sign-in that registered it, so a phone can't quietly register again the next time the app starts. The current sign-in is never signed out: removing this browser only drops its push subscription.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "Not signed in, or the API key is invalid."
+          },
+          "403": {
+            "description": "Signed in, but not allowed to do this."
+          },
+          "404": {
+            "description": "Not found in this team."
+          },
+          "422": {
+            "description": "The request has invalid fields."
+          },
+          "429": {
+            "description": "Rate limit or plan quota reached."
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
