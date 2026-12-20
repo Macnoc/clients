@@ -16,6 +16,11 @@
     "ai agents"
   ],
   "homepage": "https://macnoc.com/docs/sdk/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Macnoc/clients.git",
+    "directory": "sdk"
+  },
   "bugs": {
     "url": "https://macnoc.com/docs/",
     "email": "hello@macnoc.com"

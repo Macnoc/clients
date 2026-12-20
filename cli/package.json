@@ -17,6 +17,11 @@
     "deploy"
   ],
   "homepage": "https://macnoc.com/docs/cli/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Macnoc/clients.git",
+    "directory": "cli"
+  },
   "bugs": {
     "url": "https://macnoc.com/docs/",
     "email": "hello@macnoc.com"
