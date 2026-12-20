@@ -2,10 +2,12 @@
  * `macnoc login`, `logout` and `whoami`. Login is the OAuth device flow (RFC 8628,
  * ADR 0019): the CLI shows a code, the person signs in and approves on
  * app.macnoc.com/device with every protection the dashboard has, and the CLI gets an
- * ordinary session token. Nothing secret is typed into the terminal.
+ * ordinary session token. Nothing secret is typed into the terminal. An account made
+ * this way skips the dashboard's welcome page, so login says where to set up the first
+ * channel when the team has none.
  */
 
-import { type Me, unwrap } from "@macnoc/sdk";
+import { type MacnocClient, type Me, unwrap } from "@macnoc/sdk";
 import {
   classifyTokenResponse,
   type DeviceCode,
@@ -100,6 +102,20 @@ async function revoke(ctx: Context, url: string, token: string): Promise<boolean
   }
 }
 
+/**
+ * Whether the team has no channel yet, which is how a brand-new account starts. The answer
+ * only decides a hint after a login that already worked, so a failed lookup counts as "no"
+ * rather than failing the login.
+ */
+async function hasNoChannels(client: MacnocClient): Promise<boolean> {
+  try {
+    const res = await client.GET("/v1/ping/channels");
+    return res.data?.data.length === 0;
+  } catch {
+    return false;
+  }
+}
+
 function activeTeam(me: Me): string | null {
   return me.orgs.find((o) => o.id === me.active_org_id)?.name ?? me.orgs[0]?.name ?? null;
 }
@@ -155,6 +171,13 @@ export async function login(argv: readonly string[], ctx: Context): Promise<Exit
 
   const team = activeTeam(me);
   ctx.err(`${DONE} Signed in as ${me.user.email}${team ? ` in ${team}` : ""}`);
+  if (await hasNoChannels(client)) {
+    // The dashboard that showed the code also hosts the welcome page: a channel, then the
+    // phone or browser that gets the pings.
+    ctx.err("Next: the team has no channel yet, so a ping has nowhere to go.");
+    ctx.err(`Set up a channel and your phone at ${new URL("/welcome", link).href}`);
+    ctx.err("or make a channel here: macnoc channels create Deploys");
+  }
   return EXIT.ok;
 }
 

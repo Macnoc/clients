@@ -35,6 +35,10 @@ macnoc login
 the same code, sign in and approve. The CLI then has its own session, which you'll find on
 the Account page of the dashboard under Signed-in sessions, and can revoke there.
 
+No account yet? The same page makes one. A new team has no channel, so `login` ends by
+pointing you at the dashboard's setup (a channel, then your phone), or make a channel here
+with `macnoc channels create Deploys`.
+
 | Command | What it does |
 | --- | --- |
 | `macnoc login` | Signs in through the browser. |
